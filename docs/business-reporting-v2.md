@@ -15,7 +15,7 @@ Extend existing NSTP directory and five city tracking integrations. No billing, 
 - Attribution records intentional engagement on report-linked pages and successful contact inquiries (not email opens or raw scanner requests). Conversion/retention/revenue require separately verified business agreements and payment data; do not infer them from clicks.
 
 ## Rollout and recovery
-1. Verify existing project/database and baseline Git SHAs. Apply additive migration 001 through 005 in sequence (only new tables/functions, no historical event edits). Keep all customer send flags OFF. Verify RLS and counts.
+1. Verify existing project/database and baseline Git SHAs. Apply additive migration 001 through 006 in sequence (only new tables/functions, no historical event edits). Keep all customer send flags OFF. Verify RLS and counts.
 2. Stage central app, run GitHub CI and inspect review. Deploy central app first. Verify admin access and public noncontact output, without generating test rows in production statistics. Verify sites still work.
 3. Deploy city PRs after central tracker endpoint is ready. Verify nonblocking instrumentation and source page boundaries in isolated test fixtures. Production coverage registration requires review; only set verified_since for actually verified placements from that date.
 4. Validate monthly rollup and dashboard with completed periods and controlled test businesses; enable non-delivery rollup flag only when safe and approved infrastructure is in place.
@@ -27,3 +27,6 @@ Extend existing NSTP directory and five city tracking integrations. No billing, 
 - Central type checks, lint (two pre-existing img warnings), prior full builds and unit tests. CI covers actual PostgreSQL 16 fixture migrations; synthetic local fixtures pass identity, RLS, deduplication, Central Time DST month boundaries, idempotent rollup, draft uniqueness, approval, retry lease and expiry.
 - Provider worker mocked tests cover disabled flags, exact saved payload and idempotency, suppression, retry, permanent failure, exhaustion, preview-only draft.
 - Production deployments and actual delivery remain unverified; no customer messages sent.
+
+## Guide placement evidence expansion
+Read-only public HTML audit on December 23, 2026 returned 200 for 19 guide URLs and matched 221 exact site/page/business-heading combinations across 183 of 209 existing directory records. Migration 006 registers those source paths, except the Bathhouse Row editorial heading that is not an individual listing card only when the active business name is unique on that exact source site. It leaves all existing rows and advertising status unchanged and does not mark coverage verified. The Hot Springs primary restaurant, cabin, hotel, spa and directory featured cards, and Glenwood featured directory cards, now carry explicit measurement markers. Other cards still need browser/production verification. No claims or historical backfill.
