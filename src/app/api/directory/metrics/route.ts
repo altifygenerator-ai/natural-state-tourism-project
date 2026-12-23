@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { allowedSite, corsHeaders, isLikelyAutomated, matchOfficialBusiness,
   recordBusinessInteraction, recordSiteView } from "@/lib/nstp-metrics";
 import { Business, UUID, db } from "@/lib/nstp-directory";
+import { recordReportingEvent } from "@/lib/nstp-reporting-tracking";
 export const runtime = "nodejs";
 
 export async function OPTIONS(req: NextRequest) {
@@ -19,8 +20,11 @@ export async function POST(req: NextRequest) {
     const raw = await req.text();
     if (raw.length > 1100) return NextResponse.json({ error: "Payload too large." }, { status: 413, headers });
     const body = JSON.parse(raw) as {
-      event?: string; path?: string; business_id?: string; placement?: string; href?: string;
+      event?: string; path?: string; business_id?: string; placement?: string; href?: string; measurement_version?: number; business_name?: string;
     };
+    if (body.measurement_version === 2) {
+      return NextResponse.json({ accepted: await recordReportingEvent(req, site, body) }, { headers });
+    }
     const placement = typeof body.placement === "string" && /^[a-zA-Z0-9._-]{1,60}$/.test(body.placement)
       ? body.placement : "directory";
     if (body.event === "site_view") {

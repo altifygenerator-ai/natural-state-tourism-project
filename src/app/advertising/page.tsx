@@ -1,4 +1,5 @@
 // src/app/advertising/page.tsx
+import ReportEngagement from "@/components/directory/ReportEngagement";
 import type { Metadata } from "next";
 import AdvertisingHero from "@/components/advertising/AdvertisingHero";
 import AdvertisingIntro from "@/components/advertising/AdvertisingIntro";
@@ -23,16 +24,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AdvertisingPage() {
+export default async function AdvertisingPage({searchParams}:{searchParams:Promise<{report?:string}>}) {
+  const {report}=await searchParams;
   return (
     <>
+      <ReportEngagement action="advertising_engaged" />
       <AdvertisingHero />
       <AdvertisingIntro />
       <PlacementTypes />
       <FeaturedExample />
       <PricingSection />
       <MeasuredReach />
-      <PartnerCTA />
+      <PartnerCTA report={typeof report==="string"?report:undefined} />
     </>
   );
 }

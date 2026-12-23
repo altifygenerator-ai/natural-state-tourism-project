@@ -219,7 +219,9 @@ test("Node HTTPS pinned lookup uses single-address DNS result instead of all:tru
   const https = require("node:https");
   await new Promise((resolve, reject) => {
     let observed = false;
-    const req = https.request("https://example.com", {
+    const req = https.request("https://example.invalid", {
+      // A fresh agent avoids inheriting the environment proxy in this intentionally offline unit test.
+      agent: new https.Agent({keepAlive:false}),
       autoSelectFamily: false,
       timeout: 1000,
       lookup: (_host, options, callback) => {

@@ -1,8 +1,10 @@
+import ReportEngagement from "@/components/directory/ReportEngagement";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TrafficBeacon from "@/components/directory/TrafficBeacon";
 import BusinessPhoneLink from "@/components/directory/BusinessPhoneLink";
+import ReportingLink from "@/components/directory/ReportingLink";
 import { Business, UUID, db } from "@/lib/nstp-directory";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Local Arkansas Business | Natural State Tourism Project" };
@@ -17,6 +19,7 @@ export default async function BusinessProfile({ params }: { params: Promise<{ id
   } catch { notFound(); }
   if (!business) notFound();
   return <main className="min-h-screen bg-[#faf8f2] pb-24 pt-36">
+      <ReportEngagement action="listing_engaged" />
     <TrafficBeacon businessId={business.id} />
     <div className="mx-auto max-w-3xl px-5">
       <Link href={"/businesses?city=" + encodeURIComponent(business.city)}
@@ -27,9 +30,9 @@ export default async function BusinessProfile({ params }: { params: Promise<{ id
       <h1 className="mt-3 font-heading text-4xl font-bold text-[#183527] md:text-5xl">{business.name}</h1>
       {business.description && <p className="mt-7 whitespace-pre-line text-lg leading-8 text-[#506052]">{business.description}</p>}
       <div className="mt-8 flex flex-wrap gap-3">
-        {business.website && <a href={"/api/directory/out/" + business.id + "?placement=business-profile"}
+        {business.website && <ReportingLink businessId={business.id} placement="business-profile" href={"/api/directory/out/" + business.id + "?placement=business-profile"}
           target="_blank" rel="noopener noreferrer"
-          className="rounded-full bg-[#183527] px-6 py-3 text-sm font-bold text-white">Visit business website</a>}
+          className="rounded-full bg-[#183527] px-6 py-3 text-sm font-bold text-white">Visit business website</ReportingLink>}
         {business.phone && <BusinessPhoneLink businessId={business.id} phone={business.phone}/>}
       </div>
       <div className="mt-8 rounded-xl border border-[#e4e6de] bg-white p-6">

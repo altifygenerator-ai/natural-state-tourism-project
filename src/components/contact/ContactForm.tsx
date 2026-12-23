@@ -15,6 +15,7 @@ export default function ContactForm() {
       method: "POST",
       body: JSON.stringify({
         formType: "business",
+        reportCampaign: new URLSearchParams(window.location.search).get("report"),
         name: formData.get("name"),
         business: formData.get("business"),
         email: formData.get("email"),

@@ -10,11 +10,11 @@ export default async function MeasuredReach() {
     const [sites, business] = await Promise.all([
       db<{ site: string; tracked_pageviews: number }[]>("nstp_monthly_site_stats", "GET",
         { month: "eq." + month, select: "site,tracked_pageviews", limit: "12" }),
-      db<{ website_clicks: number }[]>("nstp_monthly_business_stats", "GET",
-        { month: "eq." + month, select: "website_clicks", limit: "2000" })
+      db<{ website_clicks: number }[]>("nstp_reporting_monthly_stats", "GET",
+        { month: "eq." + month, coverage:"eq.verified", select: "website_clicks", limit: "1000" })
     ]);
     pageviews = sites.reduce((sum,x)=>sum+x.tracked_pageviews,0);
-    clicks = business.reduce((sum,x)=>sum+x.website_clicks,0);
+    clicks = business.length < 1000 ? business.reduce((sum,x)=>sum+Number(x.website_clicks),0) : 0;
   } catch {
     return null;
   }
@@ -27,7 +27,7 @@ export default async function MeasuredReach() {
       <p className="text-xs font-bold uppercase tracking-[.22em] text-[#98743a]">Measured network activity</p>
       <h2 className="mt-2 font-heading text-3xl font-bold text-[#183527]">Real numbers, clearly labeled</h2>
       <p className="mt-3 text-sm leading-6 text-[#566459]">
-        Recorded across participating Natural State guides in {monthName}. Not estimates or historic Vercel data.
+        Recorded across measured Natural State guide placements in {monthName}. Not estimates or historic Vercel data.
       </p>
       <div className="mt-6 flex flex-wrap gap-10">
         {pageviews>0&&<div>
@@ -36,7 +36,7 @@ export default async function MeasuredReach() {
         </div>}
         {clicks>0&&<div>
           <p className="font-heading text-4xl font-bold text-[#183527]">{clicks.toLocaleString()}</p>
-          <p className="text-sm text-[#5e6b61]">Recorded outbound business clicks</p>
+          <p className="text-sm text-[#5e6b61]">Verified placement website clicks</p>
         </div>}
       </div>
       <p className="mt-5 text-xs leading-5 text-[#6b756b]">

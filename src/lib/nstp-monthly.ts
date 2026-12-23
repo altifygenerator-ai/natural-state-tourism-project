@@ -12,8 +12,10 @@ const CITY_SITES: Record<string, string> = {
   "Amity": "amityarkansas.org"
 };
 export function lastCompletedMonth(now = new Date()) {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))
-    .toISOString().slice(0, 10);
+  const parts = new Intl.DateTimeFormat("en-US",{year:"numeric",month:"numeric",timeZone:"America/Chicago"}).formatToParts(now);
+  const year = Number(parts.find(p=>p.type==="year")?.value);
+  const month = Number(parts.find(p=>p.type==="month")?.value);
+  return new Date(Date.UTC(year,month-2,1)).toISOString().slice(0,10);
 }
 export function reportHtml(name: string, city: string, month: string,
   stats: ReportStats, sitePageviews: number | null, businessId: string) {
@@ -49,7 +51,7 @@ export async function finalizePreviousMonth() {
     "nstp_finalize_month", { p_month: target });
 }
 export async function sendMonthlyReports(limit = 5) {
-  if (process.env.NSTP_MONTHLY_REPORTS_ENABLED !== "true") return { sent: 0, failed: 0, skipped: 0 };
+  if (process.env.NSTP_MONTHLY_REPORTS_ENABLED !== "true" || process.env.NSTP_MONTHLY_REPORTS_APPROVED !== "true") return { sent: 0, failed: 0, skipped: 0 };
   if (!process.env.RESEND_API_KEY || !process.env.NSTP_MAIL_FROM ||
       !process.env.NSTP_SUPABASE_SECRET_KEY) throw Error("Monthly report sender is not configured");
   const pending = await db<ReportJob[]>("nstp_monthly_report_deliveries", "GET", {

@@ -2,7 +2,7 @@ import { attemptFirstMailTest, getAutomationControl } from "@/lib/nstp-automatio
 import { NextRequest, NextResponse } from "next/server";
 import { Business, db, rpc, UUID } from "@/lib/nstp-directory";
 import { researchBusiness, sendClaimInvitations } from "@/lib/nstp-workflows";
-import { finalizePreviousMonth, sendMonthlyReports } from "@/lib/nstp-monthly";
+import { lastCompletedMonth } from "@/lib/nstp-monthly";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
@@ -92,19 +92,14 @@ export async function GET(req: NextRequest) {
       status.sent = result.sent; status.failed = result.failed; status.errors += result.failed;
     } catch (error) { status.errors++; status.stageErrors.push("outreach:" + errorCode(error)); }
   }
-  if (process.env.NSTP_MONTHLY_REPORTS_ENABLED === "true") {
-    // Create last month's snapshots on the first three UTC days.
-    if (new Date().getUTCDate() <= 3) {
-      try {
-        const snapshot = await finalizePreviousMonth();
-        status.reportsQueued = snapshot.report_emails_queued;
-      } catch (error) { status.errors++; status.stageErrors.push("monthly_snapshot:" + errorCode(error)); }
-    }
+  // New rollups operate independently of delivery. The old customer sender is
+  // intentionally not scheduled: its stats include unverified legacy events.
+  if (process.env.NSTP_REPORTING_ROLLUP_ENABLED === "true") {
     try {
-      const monthly = await sendMonthlyReports(5);
-      status.reportsSent = monthly.sent;
-      status.errors += monthly.failed;
-    } catch (error) { status.errors++; status.stageErrors.push("monthly_send:" + errorCode(error)); }
+      const target = lastCompletedMonth();
+      const existing = await db<{month:string}[]>("nstp_reporting_month_runs","GET",{month:"eq."+target,select:"month",limit:"1"});
+      if (!existing.length) await rpc<number>("nstp_rollup_reporting_month",{p_month:target});
+    } catch (error) { status.errors++; status.stageErrors.push("monthly_rollup:" + errorCode(error)); }
   }
   try {
     await db("nstp_automation_control", "PATCH", { id: "eq.1" }, {

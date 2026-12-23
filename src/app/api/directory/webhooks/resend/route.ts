@@ -61,6 +61,24 @@ export async function POST(req: NextRequest) {
       "email.complained": "complained", "email.suppressed": "suppressed",
       "email.failed": "failed"
     };
+    // Report delivery state is independent of outreach. An absent reporting
+    // migration must never interrupt the existing outreach webhook.
+    if(providerId) {
+      try {
+        const reports=await db<{id:string;delivery_status:string|null}[]>("nstp_reporting_deliveries","GET",{provider_id:"eq."+providerId,select:"id,delivery_status",limit:"1"});
+        if(reports[0]){
+          const terminal=new Set(["delivered","bounced","complained","suppressed","failed"]);
+          const next=eventStatus[event.type||""]||"unknown";
+          if(!terminal.has(reports[0].delivery_status||"")||["bounced","complained","suppressed"].includes(next)){
+            await db("nstp_reporting_deliveries","PATCH",{id:"eq."+reports[0].id},{delivery_status:next,updated_at:new Date().toISOString()});
+          }
+        }
+      } catch(error) {
+        // PostgREST may not yet have the new migration. Existing outreach and
+        // suppression processing must still finish.
+        if(error instanceof Error&&!error.message.includes("404"))console.warn("Reporting delivery webhook update unavailable");
+      }
+    }
     if (job) {
       await db("nstp_outreach", "PATCH", { id: "eq." + job.id }, {
         delivery_status: eventStatus[event.type || ""] || "unknown",

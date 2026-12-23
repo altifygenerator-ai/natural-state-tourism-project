@@ -14,6 +14,7 @@ on:
       - "src/app/manage-businesses/**"
       - "src/components/directory/**"
       - "tests/**"
+      - "supabase/migrations/**"
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -32,3 +33,21 @@ jobs:
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+
+  reporting-schema:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: nstp_reporting_fixture
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test reporting migration in disposable database only
+        env:
+          PGPASSWORD: fixture
+        run: psql -X -h 127.0.0.1 -U postgres -d nstp_reporting_fixture -v ON_ERROR_STOP=1 -f tests/nstp-reporting-fixture.sql -f supabase/migrations/202612230001_reporting_tracking.sql -f tests/nstp-reporting-schema.sql -f supabase/migrations/202612230002_reporting_rollup.sql -f tests/nstp-reporting-rollup.sql -f supabase/migrations/202612230003_reporting_controls.sql -f supabase/migrations/202612230004_reporting_deliveries.sql -f tests/nstp-reporting-deliveries.sql -f supabase/migrations/202612230005_reporting_attribution.sql -f tests/nstp-reporting-attribution.sql -f supabase/migrations/202612230006_reporting_guide_placements.sql -f tests/nstp-reporting-guide-placements.sql -f tests/nstp-reporting-detail-fixture.sql -f supabase/migrations/202612230007_reporting_detail_placement.sql -f tests/nstp-reporting-detail-placement.sql
