@@ -1,0 +1,8 @@
+do $$begin
+ if current_database() <> 'nstp_reporting_fixture' then raise exception 'fixture required'; end if;
+ if (select count(*) from nstp_reporting_placements where business_id='00000000-0000-4000-8000-000000000101' and site='amityarkansas.org' and page_path='/restaurants' and placement_key='city-listed-card' and not paid_verified and verified_since is null)<>1 then raise exception 'Amity exact registration failed'; end if;
+ if (select count(*) from nstp_reporting_placements where business_id='00000000-0000-4000-8000-000000000102' and page_path='/cabins' and placement_type='unverified' and not paid_verified and verified_since is null)<>1 then raise exception 'Unknown paid status was inferred'; end if;
+ if (select count(*) from nstp_reporting_placements where business_id='00000000-0000-4000-8000-000000000103' and page_path in ('/crystal-mines','/crystal-mining') and placement_key='city-listed-card' and verified_since is null)<>2 then raise exception 'Distinct guide placement missing'; end if;
+ if (select count(*) from nstp_reporting_placements where business_id='00000000-0000-4000-8000-000000000104' and page_path in ('/murfreesboro-cabins','/murfreesboro-local-businesses') and placement_key='city-listed-card' and verified_since is null)<>2 then raise exception 'Distinct Murfreesboro path missing'; end if;
+ if exists(select 1 from nstp_reporting_placements where placement_key='city-listed-card' and business_id in ('00000000-0000-4000-8000-000000000105','00000000-0000-4000-8000-000000000106','00000000-0000-4000-8000-000000000107','00000000-0000-4000-8000-000000000108') and page_path in ('/restaurants','/murfreesboro-cabins')) then raise exception 'Ambiguous or wrong-site registration'; end if;
+end$$;
