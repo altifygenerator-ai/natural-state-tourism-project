@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BusinessListingMonitor from "@/components/directory/BusinessListingMonitor";
+import ReportingLink from "@/components/directory/ReportingLink";
 import { Business, configured, db } from "@/lib/nstp-directory";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Arkansas Business Directory | Claim Your Listing", description: "Find local businesses in the Natural State Tourism Project guides, and claim or correct your listing for free." };
@@ -30,17 +32,17 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
       {error ? <div className="rounded-xl border bg-white p-8 text-[#586356]">The business directory is being prepared. You can still <Link href="/contact" className="underline">contact our team</Link> about a listing.</div> :
        businesses.length === 0 ? <p className="rounded-xl border bg-white p-8">There are no listings for this selection yet.</p> :
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {businesses.map(b => <article key={b.id} className="flex flex-col rounded-xl border border-[#e7e6df] bg-white p-6 shadow-sm">
+        {businesses.map(b => <BusinessListingMonitor businessId={b.id} key={b.id} className="flex flex-col rounded-xl border border-[#e7e6df] bg-white p-6 shadow-sm">
           <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#9c7430]">{b.city} · {b.category}</p>
           <h2 className="font-heading text-2xl font-bold text-[#183527]">{b.name}</h2>
           <p className="mt-3 line-clamp-3 grow text-sm leading-6 text-[#5b665c]">{b.description || "Find this local stop in our Arkansas area guides."}</p>
           {b.address && <p className="mt-4 text-sm text-[#667064]">{b.address}</p>}
           <div className="mt-6 flex flex-wrap gap-4 border-t pt-4 text-sm font-bold">
-            {b.website && <a className="text-[#183527] underline" href={"/api/directory/out/" + b.id + "?placement=directory-card"} target="_blank" rel="noopener noreferrer">Visit website</a>}
+            {b.website && <ReportingLink businessId={b.id} placement="directory-card" className="text-[#183527] underline" href={"/api/directory/out/" + b.id + "?placement=directory-card"} target="_blank" rel="noopener noreferrer">Visit website</ReportingLink>}
             <Link className="text-[#183527] underline" href={"/businesses/" + b.id}>View profile</Link>
             <Link className="text-[#906c2c] underline" href={"/claim/" + b.id}>Claim or correct listing</Link>
           </div>
-        </article>)}
+        </BusinessListingMonitor>)}
       </div>}
       <div className="mt-14 rounded-xl bg-[#183527] p-8 text-white md:p-10">
         <h2 className="font-heading text-3xl font-bold">Is your business missing?</h2>

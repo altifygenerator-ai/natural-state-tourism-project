@@ -1,5 +1,6 @@
 // src/components/advertising/PartnerCTA.tsx
-export default function PartnerCTA() {
+export default function PartnerCTA({report}:{report?:string}) {
+  const contactHref=report&&report.length<=150?"/contact?report="+encodeURIComponent(report):"/contact";
   return (
     <section className="cta-section">
       <div className="cta-card">
@@ -15,9 +16,10 @@ export default function PartnerCTA() {
         </p>
 
         <div className="hero-actions">
-          <a href="mailto:naturalstatetourismproject@gmail.com" className="btn-gold">
-            Contact Us
+          <a href={contactHref} className="btn-gold">
+            Send an Inquiry
           </a>
+          <a href="mailto:naturalstatetourismproject@gmail.com" className="btn-gold">Email Us</a>
         </div>
       </div>
     </section>

@@ -72,3 +72,71 @@ test("report distinguishes business referrals from whole guide traffic",()=>{
   assert.ok(html.includes("not</strong> visits to your individual business"));
   assert.ok(html.includes("do not prove unique visitors"));
 });
+
+// V2 isolates gesture/visibility facts from historical redirect requests.
+const fixtureId="17f9cd1e-2db5-4f12-8aa3-443cd5e40123";
+const placementId="456789ab-1234-4567-8abc-123456789abc";
+const canonicalId="12345678-1234-4567-8abc-123456789abc";
+const v2Calls=[];
+const v2=load("src/lib/nstp-reporting-tracking.ts",{"@/lib/nstp-directory":{...directory,rpc:async()=>false,db:async(table,method,params,body)=>{
+  v2Calls.push({table,method,params,body});
+  if(table==='nstp_reporting_placements')return [{id:placementId,identity_id:canonicalId,business_id:fixtureId,site:'naturalstatetourismproject.org',page_path:'/businesses',placement_key:'directory-card',placement_type:'editorial',category:'Lodging'}];
+  if(table==='nstp_businesses')return [{id:fixtureId}];
+  return [];
+}},"@/lib/nstp-metrics":metrics});
+const v2req={headers:{get:k=>({'x-vercel-forwarded-for':'203.0.113.28','user-agent':'Mozilla/5.0','sec-fetch-site':'same-origin'})[k]??null}};
+const card={business_id:fixtureId,event:'listing_impression',placement:'directory-card',path:'/businesses'};
+test('v2 accepts only valid central listing placements and event types',async()=>{
+  assert.ok(v2.centralReportingInput(card));
+  for(const body of [{...card,placement:'paid-river-view'}, {...card,event:'booking_click'}, {...card,path:'/owner'}, {...card,path:'/businesses?email=private@example.test'}, {...card,business_id:'not-a-uuid'}])assert.equal(v2.centralReportingInput(body),null);
+  v2Calls.length=0;assert.equal(await v2.recordCentralReportingEvent(v2req,'amityarkansas.org',card),false);assert.equal(v2Calls.length,0);
+  assert.equal(await v2.recordCentralReportingEvent({headers:{get:()=>null}},'naturalstatetourismproject.org',card),false);
+  assert.equal(await v2.recordCentralReportingEvent({headers:{get:k=>k==='sec-fetch-site'?'cross-site':v2req.headers.get(k)}},'naturalstatetourismproject.org',card),false);
+});
+test('v2 snapshots server-verified identity, placement, type and category without raw visitor data',async()=>{
+  v2Calls.length=0;
+  assert.equal(await v2.recordCentralReportingEvent(v2req,'naturalstatetourismproject.org',{...card,placement_type:'paid',category:'forged'}),true);
+  const posted=v2Calls.find(c=>c.table==='nstp_reporting_events');assert.ok(posted);
+  const row=posted.body[0];assert.equal(row.identity_id,canonicalId);assert.equal(row.placement_id,placementId);assert.equal(row.placement_type,'editorial');assert.equal(row.category,'Lodging');assert.equal(row.event_type,'listing_impression');
+  assert.match(row.visitor_bucket,/^[a-f0-9]{64}$/);assert.ok(!JSON.stringify(row).includes('203.0.113.28'));assert.ok(!JSON.stringify(row).includes('Mozilla'));
+  assert.equal(posted.params.on_conflict,'placement_id,event_type,visitor_bucket');
+});
+test('legacy redirect performs navigation without writing interaction counts',async()=>{
+ let metricsCalled=false;let reads=0;
+ const route=load('src/app/api/directory/out/[id]/route.ts',{'@/lib/nstp-directory':{...directory,db:async()=>{reads++;return [{id:fixtureId,website:'https://example.org/'}]}},'@/lib/nstp-metrics':{recordBusinessInteraction:async()=>{metricsCalled=true}}});
+ const response=await route.GET({url:'https://naturalstatetourismproject.org/api/directory/out/'+fixtureId},{params:Promise.resolve({id:fixtureId})});
+ assert.equal(response.status,302);assert.equal(response.headers.get('location'),'https://example.org/');assert.equal(reads,1);assert.equal(metricsCalled,false);
+});
+test('report month uses complete Central calendar months, not UTC rollovers',()=>{
+ assert.equal(monthly.lastCompletedMonth(new Date('2027-01-01T05:59:59Z')),'2026-11-01');
+ assert.equal(monthly.lastCompletedMonth(new Date('2027-01-01T06:00:00Z')),'2026-12-01');
+ assert.equal(monthly.lastCompletedMonth(new Date('2027-07-01T04:59:59Z')),'2027-05-01');
+ assert.equal(monthly.lastCompletedMonth(new Date('2027-07-01T05:00:00Z')),'2027-06-01');
+});
+
+test('registered sponsored placements stay distinct and reject forged destination or page',()=>{
+ const s={event:'website_click',placement:'river_view_home_ad',path:'/',href:'https://www.riverviewcabins-canoes.com/'};
+ assert.ok(v2.sponsorReportingInput('hotspringsarkansas.org',s));
+ for(const body of [{...s,href:'https://evil.example/'},{...s,path:'/unregistered'}, {...s,business_id:fixtureId}])assert.equal(v2.sponsorReportingInput('hotspringsarkansas.org',body),null);
+ assert.equal(v2.sponsorReportingInput('naturalstatetourismproject.org',s),null);
+ assert.ok(v2.sponsorReportingInput('mountidaarkansas.org',{event:'spotlight_view',placement:'river_view_spotlight',path:'/river-view-cabins'}));
+ assert.equal(v2.sponsorReportingInput('hotspringsarkansas.org',{event:'spotlight_view',placement:'river_view_spotlight',path:'/river-view-cabins'}),null);
+});
+test('city reporting requires exact registered path, active identity and validated website/phone',async()=>{
+ const calls=[];let ambiguous=false,registered=true;
+ const local=load('src/lib/nstp-reporting-tracking.ts',{'@/lib/nstp-directory':{...directory,db:async(table,method,params,body)=>{
+  calls.push({table,method,params,body});
+  if(table==='nstp_businesses')return Array.from({length:ambiguous?2:1},()=>({id:fixtureId,name:'Fixture Inn',website:'https://example.org/',phone:'202-555-0101'}));
+  if(table==='nstp_reporting_placements')return registered?[{id:placementId,identity_id:canonicalId,business_id:fixtureId,site:'glenwoodarkansas.org',page_path:'/local-business',placement_key:'city-listed-card',placement_type:'unverified',paid_verified:false,category:'Lodging'}]:[];
+  return [];
+ }},'@/lib/nstp-metrics':metrics});
+ const body={business_name:'Fixture Inn',event:'listing_impression',placement:'city-listed-card',path:'/local-business'};
+ assert.equal(await local.recordCityListingEvent(v2req,'glenwoodarkansas.org',body),true);
+ assert.equal(await local.recordCityListingEvent(v2req,'glenwoodarkansas.org',{...body,event:'website_click',href:'https://evil.example/'}),false);
+ assert.equal(await local.recordCityListingEvent(v2req,'glenwoodarkansas.org',{...body,event:'phone_click',href:'tel:2025550101'}),true);
+ assert.equal(await local.recordCityListingEvent(v2req,'glenwoodarkansas.org',{...body,event:'phone_click',href:'tel:2025550102'}),false);
+ assert.equal(local.cityListingInput('glenwoodarkansas.org',{...body,path:'/local-business?email=private@example.org'}),null);
+ ambiguous=true;assert.equal(await local.recordCityListingEvent(v2req,'glenwoodarkansas.org',body),false);
+ ambiguous=false;registered=false;assert.equal(await local.recordCityListingEvent(v2req,'glenwoodarkansas.org',{...body,path:'/not-registered'}),false);
+ assert.equal(calls.filter(c=>c.table==='nstp_reporting_events').length,2);
+});

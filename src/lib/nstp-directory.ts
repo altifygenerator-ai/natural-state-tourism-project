@@ -169,6 +169,8 @@ export function ownerFromRequest(req: NextRequest): { b: string; e: string } | n
     return { b: parsed.b, e: parsed.e };
   } catch { return null; }
 }
+export function reportCampaignSignature(id:string) { return mac("report-campaign",id); }
+export function validReportCampaign(id:string,signature:string) { return UUID.test(id)&&signature.length<=100&&safeEqual(reportCampaignSignature(id),signature); }
 export function unsubscribeSignature(contactId: string) { return mac("unsubscribe", contactId); }
 export function validUnsubscribe(contactId: string, signature: string) {
   return UUID.test(contactId) && Boolean(signature) && safeEqual(unsubscribeSignature(contactId), signature);
@@ -203,7 +205,7 @@ export function safePublicUrl(value: string) {
 export function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
 }
-export async function sendMail(to: string, subject: string, html: string, options: { idempotencyKey?: string; unsubscribeUrl?: string } = {}) {
+export async function sendMail(to: string, subject: string, html: string, options: { idempotencyKey?: string; unsubscribeUrl?: string; text?: string } = {}) {
   const key = required("RESEND_API_KEY");
   const from = mailFrom();
   if (!emailAddress(to) || to !== emailAddress(to)) throw new Error("Invalid recipient email");
@@ -213,7 +215,7 @@ export async function sendMail(to: string, subject: string, html: string, option
     "List-Unsubscribe": "<" + options.unsubscribeUrl + ">",
     "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"
   } : undefined;
-  const body = { from, reply_to: mailReplyTo(), to: [to], subject, html, ...(emailHeaders ? { headers: emailHeaders } : {}) };
+  const body = { from, reply_to: mailReplyTo(), to: [to], subject, html, ...(options.text ? {text:options.text} : {}), ...(emailHeaders ? { headers: emailHeaders } : {}) };
   const resp = await fetch("https://api.resend.com/emails", {
     method: "POST", headers, body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(12000)
   });

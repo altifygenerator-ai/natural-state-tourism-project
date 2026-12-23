@@ -1,3 +1,4 @@
+import { recordReportAttribution } from "@/lib/nstp-reporting-attribution";
 import { mailFrom } from "@/lib/nstp-directory";
 // src/app/api/contact/route.ts
 import { NextResponse } from "next/server";
@@ -113,6 +114,10 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!isSuggestion && body.reportCampaign) {
+      // The existing contact email succeeded; attribution must never prevent it.
+      try { await recordReportAttribution(body.reportCampaign,"inquiry_submitted"); } catch { /* keep inquiry receipt intact */ }
+    }
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json(

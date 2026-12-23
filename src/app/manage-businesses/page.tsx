@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import BusinessPerformancePanel from "@/components/directory/BusinessPerformancePanel";
 type Business = { id: string; name: string; city: string; category: string; website: string | null; claimed_at: string | null; };
 type Contact = { id: string; business_id: string; email: string; confidence: string; review_status: string; source_url: string | null; };
 type Claim = { id: string; business_id: string; email: string; status: string; created_at: string; };
@@ -198,7 +199,7 @@ export default function ManageBusinesses() {
         <p className="mt-3 text-xs text-[#677166]">Business and verification links shown here use sample data and are not live claims.</p>
       </section>}
       <section className="mt-10 rounded-xl border border-[#e1e2d7] bg-white p-6">
-        <h2 className="font-heading text-2xl font-bold text-[#183527]">Monthly measured reach</h2>
+        <h2 className="font-heading text-2xl font-bold text-[#183527]">Legacy measured reach (not used for new reports)</h2>
         <p className="mt-2 text-sm leading-6 text-[#627064]">These are first-party, deduplicated tracked pageviews and referral clicks, not guaranteed unique visitors, new customers, or sales. Older Vercel analytics cannot be backfilled into this tracker.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="text-sm font-semibold text-[#183527]" htmlFor="month-report">Completed month</label>
@@ -225,6 +226,7 @@ export default function ManageBusinesses() {
           {(data.monthlyDeliveries || []).filter(m => m.month.startsWith(reportMonth) && m.status === "queued").length} queued.
         </p>
       </section>
+      <BusinessPerformancePanel />
       <section className="mt-10"><h2 className="font-heading text-3xl font-bold text-[#183527]">Contact research review ({candidates.length})</h2>
         <div className="mt-4 space-y-3">{candidates.slice(0, 50).map(c => <div key={c.id} className="rounded-xl border bg-white p-5">
           <p className="font-semibold">{lookup(c.business_id)} <span className="font-normal text-[#6a736b]">· {c.confidence} confidence</span></p>

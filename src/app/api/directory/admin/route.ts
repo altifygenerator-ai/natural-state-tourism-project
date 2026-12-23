@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
       cronConfigured: Boolean(process.env.CRON_SECRET) || automation.database_scheduler_enabled,
       researchEnabled: automation.research_enabled,
       outreachEnabled: automation.outreach_requested && automation.mail_test_status === "delivered",
-      monthlyReportsEnabled: process.env.NSTP_MONTHLY_REPORTS_ENABLED === "true",
+      monthlyReportsEnabled: false, // legacy sender is unscheduled; V2 delivery awaits approval.
       roleContactAutoApprove: process.env.NSTP_AUTO_APPROVE_ROLE_CONTACTS !== "false",
       automation,
       testReadiness: mailStartupReadiness()
