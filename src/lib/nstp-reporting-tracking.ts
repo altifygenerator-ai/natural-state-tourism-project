@@ -2,6 +2,7 @@ import { isIP } from "node:net";
 import type { NextRequest } from "next/server";
 import { db, rpc, UUID } from "@/lib/nstp-directory";
 import { visitorBucket, canonicalWebsite, matchOfficialBusiness } from "@/lib/nstp-metrics";
+import { observedAction, websiteDestination } from "@/lib/nstp-reporting-destinations";
 
 const central = "naturalstatetourismproject.org";
 const allowed: Record<string, readonly string[]> = {
@@ -71,18 +72,19 @@ export async function recordSponsorReportingEvent(req:NextRequest,site:string,bo
  }],"resolution=ignore-duplicates,return=minimal");return true;
 }
 export async function recordReportingEvent(req:NextRequest,site:string,body:ReportingInput){
- return site===central?recordCentralReportingEvent(req,site,body):body.placement==="city-listed-card"?recordCityListingEvent(req,site,body):recordSponsorReportingEvent(req,site,body);
+ return site===central?recordCentralReportingEvent(req,site,body):["city-listed-card","city-business-detail"].includes(String(body.placement))?recordCityListingEvent(req,site,body):recordSponsorReportingEvent(req,site,body);
 }
 
 type CityBusiness={id:string;name:string;website:string|null;phone:string|null};
 export function cityListingInput(site:string,body:ReportingInput){
- if(!sponsorSites.has(site)||body.placement!=="city-listed-card"||body.business_id!==undefined||typeof body.path!=="string"||
+ if(!sponsorSites.has(site)||!["city-listed-card","city-business-detail"].includes(String(body.placement))||body.business_id!==undefined||typeof body.path!=="string"||
  !/^\/[a-zA-Z0-9/_-]*$/.test(body.path)||body.path.length>200||!['listing_impression','website_click','phone_click'].includes(String(body.event)))return null;
  const name=typeof body.business_name==="string"?body.business_name.trim():"";
  if(name.length>160||(!name&&body.event!=="website_click"))return null;
  const href=typeof body.href==="string"?body.href:"";
  if(href.length>2048)return null;
- return {name,href,path:body.path,event:String(body.event)};
+ if(body.placement==="city-business-detail"&&(!name||body.event!=="website_click"))return null;
+ return {name,href,path:body.path,event:String(body.event),placement:String(body.placement)};
 }
 export async function recordCityListingEvent(req:NextRequest,site:string,body:ReportingInput){
  const v=cityListingInput(site,body);if(!v)return false;
@@ -91,12 +93,17 @@ export async function recordCityListingEvent(req:NextRequest,site:string,body:Re
  const businesses=await db<CityBusiness[]>("nstp_businesses","GET",{source_site:"eq."+site,status:"eq.active",...(v.name?{name:"eq."+v.name}:{id:"eq."+match!.id}),select:"id,name,website,phone",limit:"2"});
  if(businesses.length!==1)return false;
  const b=businesses[0];
- if(v.event==="website_click"&&(!b.website||!canonicalWebsite(v.href)||canonicalWebsite(v.href)!==canonicalWebsite(b.website)))return false;
+ let event=v.event;
+ if(v.event==="website_click"){
+  const action=observedAction(site,v.path,v.placement,b.name,v.href);
+  if(action&&v.name) event=action;
+  else if(v.placement!=="city-listed-card"||!b.website||!websiteDestination(v.href)||websiteDestination(v.href)!==websiteDestination(b.website))return false;
+ }
  if(v.event==="phone_click"&&(!b.phone||!v.href.startsWith("tel:")||v.href.slice(4).replace(/\D/g,'').slice(-10)!==b.phone.replace(/\D/g,'').slice(-10)||b.phone.replace(/\D/g,'').length<10))return false;
- const rows=await db<Placement[]>("nstp_reporting_placements","GET",{business_id:"eq."+b.id,site:"eq."+site,page_path:"eq."+v.path,placement_key:"eq.city-listed-card",active:"eq.true",select:"id,identity_id,business_id,site,page_path,placement_key,placement_type,paid_verified,category",limit:"2"});
+ const rows=await db<Placement[]>("nstp_reporting_placements","GET",{business_id:"eq."+b.id,site:"eq."+site,page_path:"eq."+v.path,placement_key:"eq."+v.placement,active:"eq.true",select:"id,identity_id,business_id,site,page_path,placement_key,placement_type,paid_verified,category",limit:"2"});
  if(rows.length!==1)return false;
  const p=rows[0];await db("nstp_reporting_events","POST",{on_conflict:"placement_id,event_type,visitor_bucket"},[{
  identity_id:p.identity_id,placement_id:p.id,business_id:p.business_id,site:p.site,page_path:p.page_path,placement_key:p.placement_key,
- placement_type:p.placement_type,paid_verified:p.paid_verified===true,category:p.category,event_type:v.event,visitor_bucket:visitorBucket(req,"reporting:"+p.id+":"+v.event)
+ placement_type:p.placement_type,paid_verified:p.paid_verified===true,category:p.category,event_type:event,visitor_bucket:visitorBucket(req,"reporting:"+p.id+":"+event)
  }],"resolution=ignore-duplicates,return=minimal");return true;
 }

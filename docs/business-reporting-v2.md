@@ -30,3 +30,19 @@ Extend existing NSTP directory and five city tracking integrations. No billing, 
 
 ## Guide placement evidence expansion
 Read-only public HTML audit on December 23, 2026 returned 200 for 19 guide URLs and matched 221 exact site/page/business-heading combinations across 183 of 209 existing directory records. Migration 006 registers those source paths, except the Bathhouse Row editorial heading that is not an individual listing card only when the active business name is unique on that exact source site. It leaves all existing rows and advertising status unchanged and does not mark coverage verified. The Hot Springs primary restaurant, cabin, hotel, spa and directory featured cards, and Glenwood featured directory cards, now carry explicit measurement markers. Other cards still need browser/production verification. No claims or historical backfill.
+
+### Outbound destination audit
+Read-only public HTML audit of the nineteen registered guide URLs observed 62
+named-card directions links and three named-card links to specific Facebook
+pages, including links labeled “Website” whose actual destination is social.
+The dedicated Spa City Aesthetics page has explicit Book Consultation and Get
+Directions links; its separate detail placement is registered but unverified
+until runtime validation. The registry binds exact href, source site, path,
+placement and business name. The server chooses the action, never a client
+claim; preserves identity-bearing query strings and rejects unregistered map,
+social and booking destinations rather than counting them as websites. Ordinary
+website matching retains query values except defined UTM campaign fields.
+No suitable named public email links were established; those remain unavailable.
+Dynamic booking inventory links are excluded unless exact stable identity and
+destination evidence can be independently registered. No historical backfill,
+paid status change, or collection coverage verification is implied.
