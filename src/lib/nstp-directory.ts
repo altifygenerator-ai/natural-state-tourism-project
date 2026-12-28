@@ -247,7 +247,7 @@ export function outreachHtml(business: Business, contact: Contact, options: { pr
     '<p>Whether you advertise with us or not, your basic listing remains free.</p>',
     '<p style="margin-bottom:0">Thanks,<br><strong>Natural State Tourism Project</strong><br>Independent Arkansas tourism guides</p>'
   ].join("");
-  const footer = '<p style="margin:8px 0">' + postalAddress + '</p><a href="' + escapeHtml(unsubscribeUrl) + '">Unsubscribe from future business outreach</a>';
+  const footer = '<p style="margin:8px 0">' + postalAddress + '</p><a href="' + escapeHtml(unsubscribeUrl) + '" style="display:inline-block;background:#fff;color:#203b2a;border:1px solid #667366;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:600">Unsubscribe from promotional and analytics emails</a>';
   return emailShell(body, footer);
 }
 function privateIPv4(ip: string) {

@@ -9,5 +9,5 @@ export async function unsubscribeContact(id: string, signature: string) {
     { id: "eq." + id, select: "email", limit: "1" });
   if (!rows.length) return { status: 404, message: "Unknown contact." };
   await suppressEmail(rows[0].email, "unsubscribe");
-  return { status: 200, message: "You have been unsubscribed from future directory outreach." };
+  return { status: 200, message: "You have been unsubscribed from future promotional and analytics emails." };
 }
