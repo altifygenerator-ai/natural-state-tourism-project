@@ -47,7 +47,7 @@ export default function Header() {
             </Link>
           ))}
 
-          <ShopArkansasLink placement="desktop_nav" className="site-nav-link hidden xl:inline" />
+          <ShopArkansasLink placement="desktop_nav" className="site-nav-link" />
 
           <Link href="/advertising" className="site-nav-cta">
             Featured Placement

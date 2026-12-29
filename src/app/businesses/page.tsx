@@ -4,7 +4,7 @@ import BusinessListingMonitor from "@/components/directory/BusinessListingMonito
 import ReportingLink from "@/components/directory/ReportingLink";
 import { Business, configured, db } from "@/lib/nstp-directory";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Arkansas Business Directory | Claim Your Listing", description: "Find local businesses in the Natural State Tourism Project guides, and claim or correct your listing for free." };
+export const metadata: Metadata = { title: "Arkansas Business Directory | Claim Your Listing", description: "Find local businesses in the Natural State Tourism Project guides, and claim or correct your listing for free.", alternates: { canonical: "/businesses" } };
 const cities = ["Hot Springs", "Glenwood", "Mount Ida", "Murfreesboro", "Amity"];
 export default async function BusinessesPage({ searchParams }: { searchParams: Promise<{ city?: string; claim?: string }> }) {
   const { city, claim } = await searchParams;
