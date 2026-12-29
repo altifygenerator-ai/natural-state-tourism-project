@@ -3,6 +3,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import ShopArkansasLink from "./ShopArkansasLink";
 import { useEffect, useState } from "react";
 
 const links = [
@@ -46,13 +47,13 @@ export default function Header() {
             </Link>
           ))}
 
-          <a href="https://natural-state-illustrated.printify.me/" className="site-nav-link hidden xl:inline">Shop Arkansas</a>
+          <ShopArkansasLink placement="desktop_nav" className="site-nav-link hidden xl:inline" />
 
           <Link href="/advertising" className="site-nav-cta">
             Featured Placement
           </Link>
         </nav>
-        <a href="https://natural-state-illustrated.printify.me/" className="site-nav-link md:hidden">Shop Arkansas</a>
+        <ShopArkansasLink placement="mobile_nav" className="site-nav-link md:hidden" />
       </div>
     </header>
   );
