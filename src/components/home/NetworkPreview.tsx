@@ -35,6 +35,7 @@ export default function NetworkPreview() {
                   src={site.image}
                   alt={site.name}
                   fill
+                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                   className="network-image"
                 />
               </div>
