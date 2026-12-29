@@ -577,13 +577,21 @@ img {
    NETWORK
 ========================= */
 
-.network-grid,
+.network-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
 .future-grid {
   display: grid;
   gap: 1.5rem;
 }
 
 .network-card {
+  flex: 0 1 100%;
+  min-width: 0;
   overflow: hidden;
   border-radius: 2rem;
   border: 1px solid rgb(0 0 0 / 0.08);
@@ -912,8 +920,8 @@ img {
     justify-content: space-between;
   }
 
-  .network-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .network-card {
+    flex-basis: calc((100% - 1.5rem) / 2);
   }
 
   .future-grid {
@@ -926,7 +934,7 @@ img {
 }
 
 @media (min-width: 1024px) {
-  .network-grid {
-    grid-template-columns: repeat(4, 1fr);
+  .network-card {
+    flex-basis: calc((100% - 3rem) / 3);
   }
 }
