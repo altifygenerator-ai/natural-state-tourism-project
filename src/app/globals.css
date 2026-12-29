@@ -64,7 +64,8 @@ img {
   transition: 0.25s ease;
 }
 
-.site-header.scrolled {
+.site-header.scrolled,
+.site-header.is-scrolled {
   background: rgb(14 33 24 / 0.94);
   border-bottom: 1px solid rgb(255 255 255 / 0.1);
 }
@@ -149,11 +150,55 @@ img {
 @media (min-width: 768px) {
   .site-nav {
     display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.55rem 0.9rem;
   }
 
   .site-header-inner {
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1.5rem;
+  }
+
+  .site-nav-link,
+  .site-nav-cta {
+    white-space: nowrap;
+  }
+
+  .site-nav-cta {
+    padding: 0.6rem 0.9rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .site-header-inner {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 2rem;
+  }
+
+  .site-logo-link {
+    flex-shrink: 0;
+    gap: 0.55rem;
+  }
+
+  .site-logo-text {
+    white-space: nowrap;
+    letter-spacing: 0.1em;
+    font-size: 0.72rem;
+  }
+
+  .site-nav {
+    flex-wrap: nowrap;
+    gap: 0.85rem;
+  }
+
+  .site-nav-link {
+    font-size: 0.76rem;
+    letter-spacing: 0.05em;
   }
 }
 
