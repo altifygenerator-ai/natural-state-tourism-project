@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ShopArkansasLink from "./ShopArkansasLink";
 
 const networkLinks = [
   {
@@ -104,7 +105,7 @@ export default function Footer() {
               </Link>
             ))}
 
-            <a href="https://natural-state-illustrated.printify.me/" className="text-white/70 transition hover:text-[var(--gold)]">Shop Arkansas</a>
+            <ShopArkansasLink placement="footer" className="text-white/70 transition hover:text-[var(--gold)]" />
 
             <a
               href="mailto:naturalstatetourismproject@gmail.com"
