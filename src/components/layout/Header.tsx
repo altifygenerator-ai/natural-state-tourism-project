@@ -4,7 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import ShopArkansasLink from "./ShopArkansasLink";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const links = [
   { href: "/about", label: "About" },
@@ -16,6 +16,8 @@ const links = [
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
+  const mobileMenu = useRef<HTMLDetailsElement>(null);
+  const mobileSummary = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -40,7 +42,7 @@ export default function Header() {
           <span className="site-logo-text">Natural State Tourism Project</span>
         </Link>
 
-        <nav className="site-nav">
+        <nav className="site-nav" aria-label="Main navigation">
           {links.map((link) => (
             <Link key={link.href} href={link.href} className="site-nav-link">
               {link.label}
@@ -53,7 +55,40 @@ export default function Header() {
             Featured Placement
           </Link>
         </nav>
-        <ShopArkansasLink placement="mobile_nav" className="site-nav-link md:hidden" />
+        <details
+          className="site-mobile-menu"
+          ref={mobileMenu}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && mobileMenu.current?.open) {
+              event.preventDefault();
+              mobileMenu.current.open = false;
+              mobileSummary.current?.focus();
+            }
+          }}
+        >
+          <summary className="site-mobile-summary" ref={mobileSummary}>
+            Menu <span className="site-mobile-menu-icon" aria-hidden="true">☰</span>
+          </summary>
+          <nav
+            aria-label="Mobile navigation"
+            className="site-mobile-nav"
+            onClick={(event) => {
+              if (event.target instanceof Element && event.target.closest("a") && mobileMenu.current) {
+                mobileMenu.current.open = false;
+              }
+            }}
+          >
+            {links.map((link) => (
+              <Link key={link.href} href={link.href} className="site-nav-link">
+                {link.label}
+              </Link>
+            ))}
+            <ShopArkansasLink placement="mobile_nav" className="site-nav-link" />
+            <Link href="/advertising" className="site-nav-cta">
+              Featured Placement
+            </Link>
+          </nav>
+        </details>
       </div>
     </header>
   );
