@@ -104,6 +104,8 @@ export default function Footer() {
               </Link>
             ))}
 
+            <a href="https://natural-state-illustrated.printify.me/" className="text-white/70 transition hover:text-[var(--gold)]">Shop Arkansas</a>
+
             <a
               href="mailto:naturalstatetourismproject@gmail.com"
               className="text-white/70 transition hover:text-[var(--gold)]"

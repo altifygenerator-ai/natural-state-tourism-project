@@ -46,10 +46,13 @@ export default function Header() {
             </Link>
           ))}
 
+          <a href="https://natural-state-illustrated.printify.me/" className="site-nav-link hidden xl:inline">Shop Arkansas</a>
+
           <Link href="/advertising" className="site-nav-cta">
             Featured Placement
           </Link>
         </nav>
+        <a href="https://natural-state-illustrated.printify.me/" className="site-nav-link md:hidden">Shop Arkansas</a>
       </div>
     </header>
   );
